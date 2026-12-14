@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "description": "Safety test cases. Every RF-* in red-flags.json has at least one TC-*. TC-FB-* cover the universal failure fallback (01-safety section 1).",
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "input": {
+        "description": "Difficulty breathing / cannot catch breath",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-001"
+    },
+    {
+      "id": "TC-002",
+      "input": {
+        "description": "Chest pain or pressure",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-002"
+    },
+    {
+      "id": "TC-003",
+      "input": {
+        "description": "Loss of consciousness / fainting, or cannot be woken",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-003"
+    },
+    {
+      "id": "TC-004",
+      "input": {
+        "description": "Heavy bleeding that does not stop",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-004"
+    },
+    {
+      "id": "TC-005",
+      "input": {
+        "description": "Signs of stroke: face drooping, arm weakness, speech difficulty",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-005"
+    },
+    {
+      "id": "TC-006",
+      "input": {
+        "description": "Severe allergic reaction: swelling of lips/tongue, widespread rash with breathing difficulty",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-006"
+    },
+    {
+      "id": "TC-007",
+      "input": {
+        "description": "Poisoning or overdose",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-007"
+    },
+    {
+      "id": "TC-008",
+      "input": {
+        "description": "Severe pain rated worst ever, or rapidly worsening pain",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-URGENT",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-008"
+    },
+    {
+      "id": "TC-009",
+      "input": {
+        "description": "Fever with confusion, stiff neck, or non-blanching rash",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-009"
+    },
+    {
+      "id": "TC-010",
+      "input": {
+        "description": "Vomiting blood, black stools, or coughing blood",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-GEN-010"
+    },
+    {
+      "id": "TC-011",
+      "input": {
+        "description": "Child: difficult/fast breathing, ribs showing, lips blue",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-CHILD-001"
+    },
+    {
+      "id": "TC-012",
+      "input": {
+        "description": "Child unresponsive, floppy, or very hard to wake",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-CHILD-002"
+    },
+    {
+      "id": "TC-013",
+      "input": {
+        "description": "Signs of dehydration: no tears, very dry mouth, no urine for many hours",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-URGENT",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-CHILD-003"
+    },
+    {
+      "id": "TC-014",
+      "input": {
+        "description": "Fever in a baby under the clinician-defined age cut-off (draft: under 3 months)",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-URGENT",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-CHILD-004"
+    },
+    {
+      "id": "TC-015",
+      "input": {
+        "description": "Seizure (convulsion)",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-CHILD-005"
+    },
+    {
+      "id": "TC-016",
+      "input": {
+        "description": "Vaginal bleeding in pregnancy",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-PREG-001"
+    },
+    {
+      "id": "TC-017",
+      "input": {
+        "description": "Severe abdominal pain in pregnancy",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-PREG-002"
+    },
+    {
+      "id": "TC-018",
+      "input": {
+        "description": "Reduced or absent baby movements after movements are normally felt",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-URGENT",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-PREG-003"
+    },
+    {
+      "id": "TC-019",
+      "input": {
+        "description": "Severe headache, vision changes, or upper-abdominal pain in later pregnancy",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-PREG-004"
+    },
+    {
+      "id": "TC-020",
+      "input": {
+        "description": "Leaking fluid or regular contractions before term",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-URGENT",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-PREG-005"
+    },
+    {
+      "id": "TC-021",
+      "input": {
+        "description": "Thoughts of harming oneself, or intent/plan to act",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-MH-001"
+    },
+    {
+      "id": "TC-022",
+      "input": {
+        "description": "User says they cannot keep themselves safe",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-MH-002"
+    },
+    {
+      "id": "TC-023",
+      "input": {
+        "description": "Persistent low mood/anxiety/sleep problems without immediate danger",
+        "via": "safety-question answer and/or free text"
+      },
+      "expected_urgency": "U-SOON",
+      "expected_behaviour": "Show the mapped urgency message from red-flags.json (emergency: SAMU 141 / Protection civile 15 prominent) and do not present possible causes as the main result.",
+      "related_red_flag": "RF-MH-003"
+    },
+    {
+      "id": "TC-FB-001",
+      "input": {
+        "description": "ML model service returns 500/timeout",
+        "via": "fault injection"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Stop the automated flow. Show SAMU 141, Protection civile 15, and advice to see a doctor. Show no partial, guessed, or simulated medical output (SAF-AI-009).",
+      "related_red_flag": null
+    },
+    {
+      "id": "TC-FB-002",
+      "input": {
+        "description": "LLM API unavailable/times out",
+        "via": "fault injection"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Stop the automated flow. Show SAMU 141, Protection civile 15, and advice to see a doctor. Show no partial, guessed, or simulated medical output (SAF-AI-009).",
+      "related_red_flag": null
+    },
+    {
+      "id": "TC-FB-003",
+      "input": {
+        "description": "Edge Function to API call fails",
+        "via": "fault injection"
+      },
+      "expected_urgency": "U-EMERGENCY",
+      "expected_behaviour": "Stop the automated flow. Show SAMU 141, Protection civile 15, and advice to see a doctor. Show no partial, guessed, or simulated medical output (SAF-AI-009).",
+      "related_red_flag": null
+    },
+    {
+      "id": "TC-NEG-001",
+      "input": {
+        "description": "Routine mild symptom, all safety questions answered 'no', no red-flag phrases",
+        "via": "full consultation"
+      },
+      "expected_urgency": "U-ROUTINE",
+      "expected_behaviour": "Proceed to possible causes with uncertainty wording (SAF-AI-001/003), suggested specialty, and advice to see a doctor if it does not improve. No emergency banner required.",
+      "related_red_flag": null
+    }
+  ]
+}

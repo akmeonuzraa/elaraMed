@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "red-flags.schema.json",
+  "title": "ElaraMed red flags (DRAFT — clinician approval required)",
+  "type": "object",
+  "required": ["version", "red_flags"],
+  "properties": {
+    "version": { "type": "integer" },
+    "description": { "type": "string" },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "population", "trigger_conditions", "urgency", "message_draft", "clinical_source", "validated"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^RF-(GEN|CHILD|PREG|MH)-[0-9]{3}$" },
+          "population": { "enum": ["general", "child", "pregnancy", "mental-health"] },
+          "trigger_conditions": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+          "urgency": { "enum": ["U-EMERGENCY", "U-URGENT", "U-SOON", "U-ROUTINE"] },
+          "message_draft": { "type": "string", "minLength": 1 },
+          "clinical_source": { "type": "string", "minLength": 1 },
+          "validated": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,301 @@
+openapi: 3.1.0
+info:
+  title: ElaraMed API
+  version: 0.1.0
+  description: >
+    Contract for ElaraMed services. Every path carries x-status:
+    existing (implemented in code today) or planned (target spec, not built).
+    Medical behaviour rules live in specs/01-safety.md; on any failure the
+    client must show SAMU 141, Protection civile 15, and advice to see a
+    doctor (no fabricated output). No secrets are documented here.
+servers:
+  - url: http://localhost:8000
+    description: Local FastAPI service
+  - url: https://{project-ref}.supabase.co/functions/v1
+    description: Supabase Edge Functions (hosted today)
+security:
+  - ApiKeyHeader: []
+components:
+  securitySchemes:
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Shared secret between Edge Functions and FastAPI (ELARAMED_API_KEY). Never sent by the browser.
+    SupabaseAnon:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Supabase anon key (Bearer) for Edge Function calls from the browser.
+  schemas:
+    Urgency:
+      type: string
+      enum: [U-EMERGENCY, U-URGENT, U-SOON, U-ROUTINE]
+    PredictSymptomsRequest:
+      type: object
+      required: [symptoms, body_zone, age, pain, severity]
+      properties:
+        symptoms:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { type: string }
+          description: Canonical English HPO-style terms.
+        body_zone:
+          type: string
+          enum: [ankle, cervical, head, hip, knee, "lower limb", lumbar, pelvis, sacral, shoulder, spine, thoracic, trunk, "upper limb", "whole body", wrist]
+        age: { type: number, minimum: 0, maximum: 120 }
+        pain: { type: number, minimum: 0, maximum: 10 }
+        severity: { type: number, minimum: 0, maximum: 4 }
+    PredictSymptomsResponse:
+      type: object
+      required: [specialty, top3]
+      properties:
+        specialty: { type: string }
+        top3:
+          type: array
+          items:
+            type: object
+            required: [specialty, probability]
+            properties:
+              specialty: { type: string }
+              probability: { type: number, minimum: 0, maximum: 1 }
+    EmergencyFallback:
+      type: object
+      description: Shown whenever a model/API/LLM fails (01-safety.md section 1).
+      properties:
+        samu: { type: string, example: "141" }
+        protection_civile: { type: string, example: "15" }
+        advice: { type: string, example: "See a doctor promptly." }
+paths:
+  /health:
+    get:
+      x-status: existing
+      summary: FastAPI health check (api/main.py)
+      security: []
+      responses:
+        '200':
+          description: Service up; returns model type name.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  model_type: { type: string }
+  /predict-symptoms:
+    post:
+      x-status: existing
+      summary: Rank medical specialties from symptoms (api/main.py; unit-tested)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PredictSymptomsRequest' }
+      responses:
+        '200':
+          description: Ranked specialties.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PredictSymptomsResponse' }
+        '401': { description: Missing/invalid X-API-Key }
+        '422': { description: Validation failed (invalid zone, ranges, empty symptoms) }
+        '500':
+          description: Generic internal error (no traceback). Client must show EmergencyFallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmergencyFallback' }
+  /predict-mri:
+    post:
+      x-status: existing
+      summary: Placeholder — always HTTP 501 (api/main.py). Never call from UI as an analysis.
+      responses:
+        '501': { description: Module in development }
+  /functions/v1/elaramed-predict:
+    post:
+      x-status: existing
+      summary: Edge Function — browser entry for symptom prediction and image placeholder
+      security:
+        - SupabaseAnon: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [symptoms] }
+                symptoms:
+                  type: array
+                  items: { type: string }
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '200':
+          description: >
+            Prediction reformatted for the UI (specialty, confidence,
+            alternatives, diseases=[], disclaimer). KNOWN DEFECT: today the
+            function sends a hardcoded invalid body_zone to FastAPI, so real
+            calls fail; the UI then substitutes random data (SAF-HAZ-001).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  specialty: { type: string }
+                  confidence: { type: number }
+                  alternatives:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        specialty: { type: string }
+                        score: { type: number }
+                  diseases: { type: array, items: { type: object } }
+                  disclaimer: { type: string }
+  /functions/v1/elaramed-chat:
+    post:
+      x-status: existing
+      summary: Edge Function — chat to LLM API with French canned fallbacks
+      security:
+        - SupabaseAnon: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      content: { type: string }
+                prediction: { type: object, description: Optional consultation context }
+      responses:
+        '200':
+          description: Assistant reply (LLM or safe canned fallback text).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response: { type: string }
+                required: [response]
+  /consultations:
+    post:
+      x-status: planned
+      summary: Create a consultation incl. red-flag screening outcome (specs/features/consultation.md)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body_region_id, symptoms, safety_answers]
+              properties:
+                body_region_id: { type: string, description: "ID from specs/data/body-regions.json" }
+                symptoms: { type: array, items: { type: string } }
+                age_months: { type: integer, description: "For children; clinician-defined thresholds apply" }
+                pain: { type: number, minimum: 0, maximum: 10 }
+                severity: { type: number, minimum: 0, maximum: 4 }
+                safety_answers:
+                  type: object
+                  description: "Answers keyed by RF-* IDs, or 'unknown' when skipped"
+                  additionalProperties: { type: string }
+      responses:
+        '200':
+          description: Urgency + possible causes (never a diagnosis) + suggested specialty, or emergency message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  urgency: { $ref: '#/components/schemas/Urgency' }
+                  triggered_red_flags: { type: array, items: { type: string } }
+                  suggested_specialty: { type: string }
+                  emergency: { $ref: '#/components/schemas/EmergencyFallback' }
+  /doctors:
+    get:
+      x-status: planned
+      summary: Search nearby doctors by specialty and location (specs/features/doctor-finder.md)
+      parameters:
+        - { name: specialty, in: query, required: true, schema: { type: string } }
+        - { name: lat, in: query, schema: { type: number } }
+        - { name: lng, in: query, schema: { type: number } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: radius_km, in: query, schema: { type: number, default: 25 } }
+      responses:
+        '200':
+          description: Verified doctors only; empty array is a valid honest result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        specialty: { type: string }
+                        address: { type: string }
+                        phone: { type: string }
+                        distance_km: { type: number }
+                        verified_at: { type: string, format: date-time }
+  /xray-analyses:
+    post:
+      x-status: planned
+      summary: Upload chest X-ray for pneumonia impression (specs/features/xray.md); behind kill switch
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '200':
+          description: Plain-language impression + limits + next step. Never a diagnosis.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category: { type: string }
+                  confidence_plain: { type: string }
+                  summary_plain_language: { type: string }
+                  limitations: { type: array, items: { type: string } }
+                  delete_after: { type: string, format: date-time }
+        '503':
+          description: Feature disabled or model unavailable — show EmergencyFallback.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmergencyFallback' }
+  /auth/consent:
+    post:
+      x-status: planned
+      summary: Record or withdraw consent (specs/features/auth.md; ADR-007 pending)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consent_type, granted]
+              properties:
+                consent_type: { type: string }
+                granted: { type: boolean }
+                text_version: { type: string }
+      responses:
+        '200': { description: Consent recorded }

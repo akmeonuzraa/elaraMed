@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test-cases.schema.json",
+  "title": "ElaraMed safety test cases",
+  "type": "object",
+  "required": ["version", "test_cases"],
+  "properties": {
+    "version": { "type": "integer" },
+    "description": { "type": "string" },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "input", "expected_urgency", "expected_behaviour", "related_red_flag"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^TC-([0-9]{3}|FB-[0-9]{3}|NEG-[0-9]{3})$" },
+          "input": { "type": "object", "properties": { "description": { "type": "string", "minLength": 1 }, "via": { "type": "string" } }, "required": ["description"], "additionalProperties": true },
+          "expected_urgency": { "enum": ["U-EMERGENCY", "U-URGENT", "U-SOON", "U-ROUTINE"] },
+          "expected_behaviour": { "type": "string", "minLength": 1 },
+          "related_red_flag": { "type": ["string", "null"], "pattern": "^RF-(GEN|CHILD|PREG|MH)-[0-9]{3}$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

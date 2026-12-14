@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "body-regions.schema.json",
+  "title": "ElaraMed body regions",
+  "type": "object",
+  "required": ["version", "regions"],
+  "properties": {
+    "version": { "type": "integer" },
+    "description": { "type": "string" },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "zone_id", "label_en", "label_fr", "body_type", "view", "mesh_name", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REG-[A-Z-]+-(GENERIC|MALE|FEMALE|CHILD)-[A-Z]+$" },
+          "zone_id": { "type": "string", "enum": ["ankle","cervical","head","hip","knee","lower limb","lumbar","pelvis","sacral","shoulder","spine","thoracic","trunk","upper limb","whole body","wrist"] },
+          "label_en": { "type": "string", "minLength": 1 },
+          "label_fr": { "type": "string", "minLength": 1 },
+          "body_type": { "enum": ["generic", "male", "female", "child"] },
+          "view": { "type": "string", "minLength": 1 },
+          "mesh_name": { "type": ["string", "null"] },
+          "status": { "enum": ["existing", "planned"] },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

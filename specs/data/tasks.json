@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "description": "Implementation tasks from specs/05-roadmap.md. status: planned until implemented and verified.",
+  "tasks": [
+    {
+      "id": "T-001",
+      "phase": "Phase 0",
+      "spec_reference": "specs/01-safety.md (SAF-HAZ-001)",
+      "description": "Remove random/simulated prediction fallback in UI and Edge Functions; failures show emergency fallback.",
+      "dependencies": [],
+      "status": "planned"
+    },
+    {
+      "id": "T-002",
+      "phase": "Phase 0",
+      "spec_reference": "specs/01-safety.md (SAF-HAZ-002)",
+      "description": "Disable or remove MRI placeholder tab until a real reviewed model exists.",
+      "dependencies": [
+        "T-001"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-003",
+      "phase": "Phase 0",
+      "spec_reference": "specs/01-safety.md (SAF-AI-005, SAF-HAZ-003)",
+      "description": "Replace '15 (SAMU)' wording with SAMU 141 / Protection civile 15 in chat prompt, fallbacks, UI.",
+      "dependencies": [],
+      "status": "planned"
+    },
+    {
+      "id": "T-004",
+      "phase": "Phase 0",
+      "spec_reference": "specs/05-roadmap.md Phase 0",
+      "description": "Fix ML.ipynb export path to api/models/; resolve duplicate xgboost_model.joblib (ADR-009).",
+      "dependencies": [],
+      "status": "planned"
+    },
+    {
+      "id": "T-005",
+      "phase": "Phase 0",
+      "spec_reference": "specs/03-architecture.md section 8",
+      "description": "CI: run API pytest + frontend typecheck/lint/build on every push; align default branch to main.",
+      "dependencies": [],
+      "status": "planned"
+    },
+    {
+      "id": "T-006",
+      "phase": "Phase 0",
+      "spec_reference": "specs/02-privacy-legal.md",
+      "description": "Engage Moroccan counsel; record answers for Law 09-08, CNDP, Law 84-12/AMMPS, transfers, minors.",
+      "dependencies": [],
+      "status": "planned"
+    },
+    {
+      "id": "T-007",
+      "phase": "Phase 1",
+      "spec_reference": "specs/features/consultation.md",
+      "description": "Wire body zone + age/pain/severity UI -> Edge Function -> API; canonical English HPO terms from UI.",
+      "dependencies": [
+        "T-001"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-008",
+      "phase": "Phase 1",
+      "spec_reference": "specs/01-safety.md section 3.5; data/red-flags.json",
+      "description": "Implement red-flag screening before possible causes (all populations).",
+      "dependencies": [
+        "T-007"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-009",
+      "phase": "Phase 1",
+      "spec_reference": "specs/data/test-cases.json",
+      "description": "Automate test-cases.json in CI; every RF-* green before release gate.",
+      "dependencies": [
+        "T-008"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-010",
+      "phase": "Phase 1",
+      "spec_reference": "specs/data-science (README section 4.7); ADR-009",
+      "description": "Build real dataset_unifie.csv in cleaning; retrain; publish evaluation or keep feature hidden.",
+      "dependencies": [
+        "T-004"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-011",
+      "phase": "Phase 1",
+      "spec_reference": "specs/01-safety.md section 8",
+      "description": "Clinician review of red flags, messages, possible-cause wording; set validated flags.",
+      "dependencies": [
+        "T-008",
+        "T-010"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-012",
+      "phase": "Phase 2",
+      "spec_reference": "specs/features/chat.md; ADR-006",
+      "description": "Harden chat: SAF-AI rules, free-text re-screening, remove dangerous-access header, fix context fields.",
+      "dependencies": [
+        "T-003"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-013",
+      "phase": "Phase 2",
+      "spec_reference": "specs/features/auth.md; ADR-007",
+      "description": "Implement decided auth/consent model with per-user RLS; adoption of lib/supabase.ts.",
+      "dependencies": [
+        "T-006"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-014",
+      "phase": "Phase 2",
+      "spec_reference": "specs/features/doctor-finder.md",
+      "description": "Build doctor directory from licensed source; specialty+location search endpoint.",
+      "dependencies": [
+        "T-013"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-015",
+      "phase": "Phase 2",
+      "spec_reference": "specs/decisions/ADR-005-english-first.md",
+      "description": "English UI pass with clinician-reviewed medical wording; keep French.",
+      "dependencies": [
+        "T-011"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-016",
+      "phase": "Phase 3",
+      "spec_reference": "specs/features/body-3d.md; ADR-008; data/body-regions.json",
+      "description": "Source licensed male/female/child .glb bodies (general/nervous/muscle); fill mesh names; replace procedural viewer.",
+      "dependencies": [
+        "T-007"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-017",
+      "phase": "Phase 4",
+      "spec_reference": "specs/features/xray.md; specs/02-privacy-legal.md section 5",
+      "description": "Regulatory assessment, dataset + model card, private storage, plain-language X-ray feature behind kill switch.",
+      "dependencies": [
+        "T-011",
+        "T-013"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "T-018",
+      "phase": "Phase 5",
+      "spec_reference": "specs/01-safety.md section 8; specs/03-architecture.md sections 6-8",
+      "description": "Production hardening: hosting decision (ADR-002), backups+restore drill, monitoring, incident process, closed beta.",
+      "dependencies": [
+        "T-012",
+        "T-013",
+        "T-014"
+      ],
+      "status": "planned"
+    }
+  ]
+}

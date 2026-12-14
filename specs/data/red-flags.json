@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "description": "DRAFT red flags from specs/01-safety.md section 3. validated=false until a qualified clinician approves each rule. Messages are drafts for clinician review.",
+  "red_flags": [
+    {
+      "id": "RF-GEN-001",
+      "population": "general",
+      "trigger_conditions": [
+        "Difficulty breathing / cannot catch breath"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "Named in current chat system prompt (supabase/functions/elaramed-chat/index.ts); clinical source needed.",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-002",
+      "population": "general",
+      "trigger_conditions": [
+        "Chest pain or pressure"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "Named in current chat system prompt; clinical source needed.",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-003",
+      "population": "general",
+      "trigger_conditions": [
+        "Loss of consciousness / fainting, or cannot be woken"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "Named in current chat system prompt; clinical source needed.",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-004",
+      "population": "general",
+      "trigger_conditions": [
+        "Heavy bleeding that does not stop"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "Named in current canned fallback answer; clinical source needed.",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-005",
+      "population": "general",
+      "trigger_conditions": [
+        "Signs of stroke: face drooping, arm weakness, speech difficulty"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-006",
+      "population": "general",
+      "trigger_conditions": [
+        "Severe allergic reaction: swelling of lips/tongue, widespread rash with breathing difficulty"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-007",
+      "population": "general",
+      "trigger_conditions": [
+        "Poisoning or overdose"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-008",
+      "population": "general",
+      "trigger_conditions": [
+        "Severe pain rated worst ever, or rapidly worsening pain"
+      ],
+      "urgency": "U-URGENT",
+      "message_draft": "You should be seen by a doctor today. If it gets worse, call SAMU 141 or Protection civile 15.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-009",
+      "population": "general",
+      "trigger_conditions": [
+        "Fever with confusion, stiff neck, or non-blanching rash"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-GEN-010",
+      "population": "general",
+      "trigger_conditions": [
+        "Vomiting blood, black stools, or coughing blood"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-CHILD-001",
+      "population": "child",
+      "trigger_conditions": [
+        "Child: difficult/fast breathing, ribs showing, lips blue"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed (paediatric)",
+      "validated": false
+    },
+    {
+      "id": "RF-CHILD-002",
+      "population": "child",
+      "trigger_conditions": [
+        "Child unresponsive, floppy, or very hard to wake"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed (paediatric)",
+      "validated": false
+    },
+    {
+      "id": "RF-CHILD-003",
+      "population": "child",
+      "trigger_conditions": [
+        "Signs of dehydration: no tears, very dry mouth, no urine for many hours"
+      ],
+      "urgency": "U-URGENT",
+      "message_draft": "You should be seen by a doctor today. If it gets worse, call SAMU 141 or Protection civile 15.",
+      "clinical_source": "source needed (paediatric)",
+      "validated": false
+    },
+    {
+      "id": "RF-CHILD-004",
+      "population": "child",
+      "trigger_conditions": [
+        "Fever in a baby under the clinician-defined age cut-off (draft: under 3 months)"
+      ],
+      "urgency": "U-URGENT",
+      "message_draft": "You should be seen by a doctor today. If it gets worse, call SAMU 141 or Protection civile 15.",
+      "clinical_source": "source needed (exact age cut-off for clinician)",
+      "validated": false
+    },
+    {
+      "id": "RF-CHILD-005",
+      "population": "child",
+      "trigger_conditions": [
+        "Seizure (convulsion)"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed (paediatric)",
+      "validated": false
+    },
+    {
+      "id": "RF-PREG-001",
+      "population": "pregnancy",
+      "trigger_conditions": [
+        "Vaginal bleeding in pregnancy"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed (obstetric)",
+      "validated": false
+    },
+    {
+      "id": "RF-PREG-002",
+      "population": "pregnancy",
+      "trigger_conditions": [
+        "Severe abdominal pain in pregnancy"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed (obstetric)",
+      "validated": false
+    },
+    {
+      "id": "RF-PREG-003",
+      "population": "pregnancy",
+      "trigger_conditions": [
+        "Reduced or absent baby movements after movements are normally felt"
+      ],
+      "urgency": "U-URGENT",
+      "message_draft": "You should be seen by a doctor today. If it gets worse, call SAMU 141 or Protection civile 15.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-PREG-004",
+      "population": "pregnancy",
+      "trigger_conditions": [
+        "Severe headache, vision changes, or upper-abdominal pain in later pregnancy"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-PREG-005",
+      "population": "pregnancy",
+      "trigger_conditions": [
+        "Leaking fluid or regular contractions before term"
+      ],
+      "urgency": "U-URGENT",
+      "message_draft": "You should be seen by a doctor today. If it gets worse, call SAMU 141 or Protection civile 15.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-MH-001",
+      "population": "mental-health",
+      "trigger_conditions": [
+        "Thoughts of harming oneself, or intent/plan to act"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed — Morocco-appropriate crisis resources must be clinician-approved; do not invent hotline numbers",
+      "validated": false
+    },
+    {
+      "id": "RF-MH-002",
+      "population": "mental-health",
+      "trigger_conditions": [
+        "User says they cannot keep themselves safe"
+      ],
+      "urgency": "U-EMERGENCY",
+      "message_draft": "Call for help now: SAMU 141 or Protection civile 15, or go to the nearest emergency department. Do not wait.",
+      "clinical_source": "source needed",
+      "validated": false
+    },
+    {
+      "id": "RF-MH-003",
+      "population": "mental-health",
+      "trigger_conditions": [
+        "Persistent low mood/anxiety/sleep problems without immediate danger"
+      ],
+      "urgency": "U-SOON",
+      "message_draft": "Book an appointment with a doctor soon. If symptoms worsen, seek care today or call SAMU 141 / Protection civile 15.",
+      "clinical_source": "source needed",
+      "validated": false
+    }
+  ]
+}
