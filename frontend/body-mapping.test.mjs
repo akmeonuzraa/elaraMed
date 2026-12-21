@@ -27,5 +27,12 @@ for (const sys of ["skin", "skeleton", "nerves", "organs", "muscles"]) {
   if (!ok) failures++;
 }
 
+// Self-hosted .glb files (served from frontend/public/models/)
+for (const f of ["anatomy-male.glb", "anatomy-female.glb", "ATTRIBUTION.md"]) {
+  const exists = existsSync(new URL(`./public/models/${f}`, import.meta.url));
+  console.log(`${exists ? "PASS" : "FAIL"} self-hosted models/${f} exists`);
+  if (!exists) failures++;
+}
+
 console.log(failures === 0 ? "ALL BODY-MAPPING CHECKS PASSED" : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

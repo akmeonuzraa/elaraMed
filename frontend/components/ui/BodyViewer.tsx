@@ -268,6 +268,7 @@ export default function BodyViewer({
               <GlbErrorBoundary onError={() => setGlbFailed(true)}>
                 <AnatomyModel
                   sex={effectiveKind as BodySex}
+                  url={`/models/anatomy-${effectiveKind}.glb`}
                   layers={layersForView(effectiveView)}
                   highlightedKeys={new Set(value ? structuresForZone(value) : [])}
                   onHover={(key) => setHover(zoneForStructure(key))}

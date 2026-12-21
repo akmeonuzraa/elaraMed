@@ -15,6 +15,7 @@
   body remains as fallback (no WebGL / load failure / child).
 - **Consequences:** No licensed child `.glb` was found in this pass — the
   child body still uses the procedural fallback with an honest notice;
-  sourcing a licensed child model remains open. Models load from jsDelivr
-  CDN by default; self-hosting the two `.glb` files under `public/` avoids
-  that dependency (deferred).
+  sourcing a licensed child model remains open. The male/female `.glb`
+  files are self-hosted under `frontend/public/models/` (with the
+  upstream `ATTRIBUTION.md`) and loaded via the `url` prop, so the viewer
+  has no CDN dependency at runtime.
