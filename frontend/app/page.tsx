@@ -420,7 +420,7 @@ export default function HomePage() {
             1 606 maladies rares
           </Badge>
           <Badge variant="secondary" className="py-2 px-4 text-sm">
-            5 specialites medicales
+            3 specialites medicales
           </Badge>
           <Badge variant="secondary" className="py-2 px-4 text-sm">
             API Claude integree
