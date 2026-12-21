@@ -11,6 +11,14 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { BodyZone } from '@/lib/zones';
+import {
+  applicableQuestions,
+  evaluateScreening,
+  scanTextForRedFlags,
+  URGENCY_MESSAGES_FR,
+  type ScreeningAnswer,
+  type Urgency,
+} from '@/lib/screening';
 
 const BodyViewer = dynamic(() => import('@/components/ui/BodyViewer'), { ssr: false });
 
@@ -92,23 +100,24 @@ const LoaderIcon = () => (
   </svg>
 );
 
-// HPO Symptom options (simplified list for demonstration)
+// HPO Symptom options. `term` is the canonical English HPO term sent to the
+// model (TF-IDF vocabulary); `label` is the French display label.
 const HPO_SYMPTOMS = [
-  { id: 'HP:0000924', label: 'Douleur articulaire' },
-  { id: 'HP:0001386', label: 'Gonflement articulaire' },
-  { id: 'HP:0001367', label: 'Raideur articulaire' },
-  { id: 'HP:0002797', label: 'Malformation osseuse' },
-  { id: 'HP:0000925', label: 'Fracture spontanee' },
-  { id: 'HP:0001250', label: 'Faiblesse musculaire' },
-  { id: 'HP:0003326', label: 'Myalgie' },
-  { id: 'HP:0003202', label: 'Atrophie musculaire' },
-  { id: 'HP:0001371', label: 'Arthrite' },
-  { id: 'HP:0002829', label: 'Douleur osseuse' },
-  { id: 'HP:0001760', label: 'Deformite du pied' },
-  { id: 'HP:0002650', label: 'Scoliose' },
-  { id: 'HP:0001249', label: 'Retard de developpement' },
-  { id: 'HP:0001270', label: 'Retard moteur' },
-  { id: 'HP:0001557', label: 'Hypotonie neonatale' },
+  { id: 'HP:0000924', label: 'Douleur articulaire', term: 'joint pain' },
+  { id: 'HP:0001386', label: 'Gonflement articulaire', term: 'joint swelling' },
+  { id: 'HP:0001367', label: 'Raideur articulaire', term: 'joint stiffness' },
+  { id: 'HP:0002797', label: 'Malformation osseuse', term: 'bone malformation' },
+  { id: 'HP:0000925', label: 'Fracture spontanee', term: 'spontaneous fracture' },
+  { id: 'HP:0001250', label: 'Faiblesse musculaire', term: 'muscle weakness' },
+  { id: 'HP:0003326', label: 'Myalgie', term: 'myalgia' },
+  { id: 'HP:0003202', label: 'Atrophie musculaire', term: 'muscle atrophy' },
+  { id: 'HP:0001371', label: 'Arthrite', term: 'arthritis' },
+  { id: 'HP:0002829', label: 'Douleur osseuse', term: 'bone pain' },
+  { id: 'HP:0001760', label: 'Deformite du pied', term: 'foot deformity' },
+  { id: 'HP:0002650', label: 'Scoliose', term: 'scoliosis' },
+  { id: 'HP:0001249', label: 'Retard de developpement', term: 'developmental delay' },
+  { id: 'HP:0001270', label: 'Retard moteur', term: 'motor delay' },
+  { id: 'HP:0001557', label: 'Hypotonie neonatale', term: 'neonatal hypotonia' },
 ];
 
 // Emergency fallback shown whenever a model/API/LLM fails (specs/01-safety.md §1).
@@ -129,6 +138,15 @@ export default function HomePage() {
   const [predictionResult, setPredictionResult] = useState<any>(null);
   const [predictionError, setPredictionError] = useState(false);
   const [isPredicting, setIsPredicting] = useState(false);
+  // Phase 1: screening + context collected before any prediction call.
+  const [ageInput, setAgeInput] = useState('');
+  const [painInput, setPainInput] = useState('5');
+  const [severityInput, setSeverityInput] = useState('2');
+  const [isChild, setIsChild] = useState(false);
+  const [isPregnant, setIsPregnant] = useState(false);
+  const [screeningAnswers, setScreeningAnswers] = useState<Record<string, ScreeningAnswer>>({});
+  const [freeText, setFreeText] = useState('');
+  const [screeningResult, setScreeningResult] = useState<{ urgency: Urgency; triggeredIds: string[] } | null>(null);
 
   // MRI state
   const [mriFile, setMriFile] = useState<File | null>(null);
@@ -157,15 +175,42 @@ export default function HomePage() {
     setPredictionResult(null);
   };
 
-  // Handle symptom prediction
+  // Handle symptom prediction — safety screening runs FIRST (SAF-SCREEN-001).
   const handleSymptomPrediction = async () => {
     if (selectedSymptoms.length === 0) return;
 
     setIsPredicting(true);
     setPredictionResult(null);
     setPredictionError(false);
+    setScreeningResult(null);
 
     try {
+      const ctx = { isChild, isPregnant };
+      const fromAnswers = evaluateScreening(screeningAnswers, ctx);
+      const fromText = scanTextForRedFlags(freeText);
+      const triggeredIds = [
+        ...fromAnswers.triggered.map((q) => q.rfId),
+        ...fromText.triggered.map((t) => t.rfId),
+      ];
+      const rank: Record<Urgency, number> = { 'U-ROUTINE': 0, 'U-SOON': 1, 'U-URGENT': 2, 'U-EMERGENCY': 3 };
+      const urgency: Urgency = rank[fromAnswers.urgency] >= rank[fromText.urgency] ? fromAnswers.urgency : fromText.urgency;
+      setScreeningResult({ urgency, triggeredIds });
+
+      // Red flags override the model: never call prediction on EMERGENCY/URGENT.
+      if (urgency === 'U-EMERGENCY' || urgency === 'U-URGENT') {
+        setIsPredicting(false);
+        return;
+      }
+
+      const age = Number(ageInput);
+      const pain = Number(painInput);
+      const severity = Number(severityInput);
+      if (!bodyZone || Number.isNaN(age) || age < 0 || age > 120 || Number.isNaN(pain) || pain < 0 || pain > 10 || Number.isNaN(severity) || severity < 0 || severity > 4) {
+        setPredictionError(true);
+        setIsPredicting(false);
+        return;
+      }
+
       const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/elaramed-predict`, {
         method: 'POST',
         headers: {
@@ -174,7 +219,11 @@ export default function HomePage() {
         },
         body: JSON.stringify({
           action: 'symptoms',
-          symptoms: selectedSymptoms.map(id => HPO_SYMPTOMS.find(s => s.id === id)?.label || id),
+          symptoms: selectedSymptoms.map(id => HPO_SYMPTOMS.find(s => s.id === id)?.term || id),
+          body_zone: bodyZone,
+          age,
+          pain,
+          severity,
         }),
       });
 
@@ -384,6 +433,47 @@ export default function HomePage() {
                   <h3 className="mb-2 text-sm font-medium">Sélectionnez la zone douloureuse</h3>
                   <BodyViewer value={bodyZone} onChange={setBodyZone} />
                 </div>
+
+                {/* Phase 1: context + safety screening (draft rules, 01-safety.md) */}
+                <div className="space-y-3 border rounded-lg p-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="text-xs text-muted-foreground">Age (annees)
+                      <Input type="number" min="0" max="120" value={ageInput} onChange={(e) => setAgeInput(e.target.value)} className="mt-1" />
+                    </label>
+                    <label className="text-xs text-muted-foreground">Douleur (0-10)
+                      <Input type="number" min="0" max="10" value={painInput} onChange={(e) => setPainInput(e.target.value)} className="mt-1" />
+                    </label>
+                    <label className="text-xs text-muted-foreground">Severite (0-4)
+                      <Input type="number" min="0" max="4" value={severityInput} onChange={(e) => setSeverityInput(e.target.value)} className="mt-1" />
+                    </label>
+                  </div>
+                  <div className="flex gap-4 text-sm">
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={isChild} onChange={(e) => setIsChild(e.target.checked)} /> Pour un enfant</label>
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={isPregnant} onChange={(e) => setIsPregnant(e.target.checked)} /> Grossesse</label>
+                  </div>
+                  <p className="text-sm font-medium">Questions de securite (signes d&apos;urgence)</p>
+                  <p className="text-xs text-muted-foreground">Repondez honnetement. En cas de doute, nous vous orienterons vers une aide medicale. Regles provisoires en attente de validation medicale.</p>
+                  {applicableQuestions({ isChild, isPregnant }).map((q) => (
+                    <div key={q.rfId} className="flex items-center justify-between gap-2 text-sm">
+                      <span>{q.questionFr}</span>
+                      <span className="flex gap-1 shrink-0">
+                        {(['yes', 'no'] as ScreeningAnswer[]).map((v) => (
+                          <Button key={v} type="button" size="sm" variant={screeningAnswers[q.rfId] === v ? 'default' : 'outline'}
+                            onClick={() => setScreeningAnswers((prev) => ({ ...prev, [q.rfId]: v }))}>
+                            {v === 'yes' ? 'Oui' : 'Non'}
+                          </Button>
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                  <textarea
+                    value={freeText}
+                    onChange={(e) => setFreeText(e.target.value)}
+                    placeholder="Decrivez vos symptomes avec vos mots (optionnel)"
+                    rows={2}
+                    className="w-full border rounded-lg p-2 text-sm"
+                  />
+                </div>
                 <div className="relative">
                   <Input
                     placeholder="Rechercher un symptome..."
@@ -445,7 +535,7 @@ export default function HomePage() {
               <CardFooter>
                 <Button
                   onClick={handleSymptomPrediction}
-                  disabled={selectedSymptoms.length === 0 || isPredicting}
+                  disabled={selectedSymptoms.length === 0 || !bodyZone || isPredicting}
                   className="w-full"
                   size="lg"
                 >
@@ -473,6 +563,21 @@ export default function HomePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {screeningResult && (screeningResult.urgency === 'U-EMERGENCY' || screeningResult.urgency === 'U-URGENT') ? (
+                  <Alert variant="destructive" className="bg-red-50 border-red-200">
+                    <span className="w-4 h-4 text-red-600"><AlertTriangleIcon /></span>
+                    <AlertDescription className="text-red-700 text-sm">
+                      {URGENCY_MESSAGES_FR[screeningResult.urgency]} (SAMU <strong>141</strong> · Protection civile <strong>15</strong>)
+                    </AlertDescription>
+                  </Alert>
+                ) : screeningResult && screeningResult.urgency === 'U-SOON' ? (
+                  <Alert variant="default" className="border-amber-200 bg-amber-50">
+                    <span className="w-4 h-4 text-amber-600"><AlertTriangleIcon /></span>
+                    <AlertDescription className="text-amber-800 text-sm">
+                      {URGENCY_MESSAGES_FR['U-SOON']}
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
                 {predictionError ? (
                   <Alert variant="destructive" className="bg-red-50 border-red-200">
                     <span className="w-4 h-4 text-red-600"><AlertTriangleIcon /></span>
@@ -492,13 +597,7 @@ export default function HomePage() {
                     <div className="text-center">
                       <div className="text-sm text-muted-foreground mb-1">Specialite recommandee</div>
                       <div className="text-2xl font-bold text-primary">{predictionResult.specialty}</div>
-                      <div className="mt-2 flex items-center justify-center gap-2">
-                        <Progress value={predictionResult.confidence * 100} className="w-32 h-2" />
-                        <span className="text-sm font-medium">
-                          {(predictionResult.confidence * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">Niveau de confiance</div>
+                      <div className="text-xs text-muted-foreground mt-1">Modele experimental — ceci n&apos;est pas un diagnostic. Consultez un professionnel de sante.</div>
                     </div>
 
                     <Separator />

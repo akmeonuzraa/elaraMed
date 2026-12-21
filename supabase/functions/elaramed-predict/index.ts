@@ -15,20 +15,23 @@ const ELARAMED_API_KEY = Deno.env.get("ELARAMED_API_KEY");
 // ------------------------------------------------------------------
 // Appel réel au modèle ML (remplace l'ancien predictSpecialty() simulé)
 // ------------------------------------------------------------------
-async function callPredictSymptoms(symptoms: string[]) {
+const VALID_BODY_ZONES = [
+  "ankle", "cervical", "head", "hip", "knee", "lower limb", "lumbar", "pelvis",
+  "sacral", "shoulder", "spine", "thoracic", "trunk", "upper limb", "whole body", "wrist",
+];
+
+async function callPredictSymptoms(input: {
+  symptoms: string[];
+  body_zone: string;
+  age: number;
+  pain: number;
+  severity: number;
+}) {
   if (!ELARAMED_API_URL || !ELARAMED_API_KEY) {
     throw new Error("Configuration manquante : ELARAMED_API_URL et/ou ELARAMED_API_KEY.");
   }
 
-  // TODO (étape B) : remplacer ces valeurs par défaut par de vrais champs
-  // collectés dans le formulaire frontend (âge, douleur, zone corporelle).
-  const payload = {
-    symptoms,
-    body_zone: "unknown",
-    age: 40,
-    pain: 5,
-    severity: 1,
-  };
+  const payload = input;
 
   const response = await fetch(`${ELARAMED_API_URL}/predict-symptoms`, {
     method: "POST",
@@ -99,16 +102,23 @@ Deno.serve(async (req: Request) => {
       const body = await req.json();
 
       if (body.action === "symptoms") {
-        const symptoms = body.symptoms || [];
+        const { symptoms, body_zone, age, pain, severity } = body;
+        const valid =
+          Array.isArray(symptoms) && symptoms.length >= 1 && symptoms.length <= 30 &&
+          symptoms.every((s: unknown) => typeof s === "string" && s.length > 0) &&
+          VALID_BODY_ZONES.includes(body_zone) &&
+          typeof age === "number" && age >= 0 && age <= 120 &&
+          typeof pain === "number" && pain >= 0 && pain <= 10 &&
+          typeof severity === "number" && severity >= 0 && severity <= 4;
 
-        if (!Array.isArray(symptoms) || symptoms.length === 0) {
+        if (!valid) {
           return new Response(
-            JSON.stringify({ error: "No symptoms provided" }),
+            JSON.stringify({ error: "Invalid prediction payload: expected symptoms[1..30], valid body_zone, age 0-120, pain 0-10, severity 0-4" }),
             { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
 
-        const result = await callPredictSymptoms(symptoms);
+        const result = await callPredictSymptoms({ symptoms, body_zone, age, pain, severity });
 
         return new Response(
           JSON.stringify(result),

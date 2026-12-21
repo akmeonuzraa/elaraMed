@@ -45,6 +45,9 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: Screening logic test
+        working-directory: frontend
+        run: node screening.test.mjs
 
   notebooks:
     name: Data-science notebooks

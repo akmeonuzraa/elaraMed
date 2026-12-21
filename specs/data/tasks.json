@@ -60,7 +60,7 @@
       "dependencies": [
         "T-001"
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-008",
@@ -70,7 +70,7 @@
       "dependencies": [
         "T-007"
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-009",
@@ -80,7 +80,7 @@
       "dependencies": [
         "T-008"
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-010",
