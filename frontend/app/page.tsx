@@ -447,7 +447,12 @@ export default function HomePage() {
               <CardContent className="space-y-4">
                 <div>
                   <h3 className="mb-2 text-sm font-medium">Sélectionnez la zone douloureuse</h3>
-                  <BodyViewer value={bodyZone} onChange={setBodyZone} />
+                  <BodyViewer
+                    value={bodyZone}
+                    onChange={setBodyZone}
+                    kind={isChild ? 'child' : 'female'}
+                    onKindChange={(k) => setIsChild(k === 'child')}
+                  />
                 </div>
 
                 {/* Phase 1: context + safety screening (draft rules, 01-safety.md) */}

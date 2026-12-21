@@ -147,11 +147,11 @@
       "id": "T-016",
       "phase": "Phase 3",
       "spec_reference": "specs/features/body-3d.md; ADR-008; data/body-regions.json",
-      "description": "Source licensed male/female/child .glb bodies (general/nervous/muscle); fill mesh names; replace procedural viewer.",
+      "description": "Licensed .glb bodies via open-anatomy-3d (male/female, CC BY 4.0) integrated with procedural fallback; child .glb still to source.",
       "dependencies": [
         "T-007"
       ],
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "id": "T-017",

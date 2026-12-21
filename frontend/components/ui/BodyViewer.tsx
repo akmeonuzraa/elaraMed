@@ -12,9 +12,11 @@
  * onChange reçoit null quand l'utilisateur clique à nouveau sur la zone active.
  */
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { AnatomyModel, type LayerVisibility } from "open-anatomy-3d-react";
+import "open-anatomy-3d-react/styles.css";
 import {
   BODY_ZONES,
   MULTI_ZONES,
@@ -23,6 +25,14 @@ import {
   isBodyZone,
   type BodyZone,
 } from "../../lib/zones";
+import {
+  ANATOMY_ATTRIBUTION,
+  structuresForZone,
+  VIEW_SYSTEMS,
+  zoneForStructure,
+  type BodySex,
+  type BodyView,
+} from "../../lib/bodyMapping";
 
 type Layer = "os" | "muscles" | "nerfs";
 type Vec3 = [number, number, number];
@@ -128,6 +138,26 @@ function BodyPart({
   );
 }
 
+/** Catches .glb load/decode errors so the procedural fallback can take over. */
+class GlbErrorBoundary extends (require("react") as typeof import("react")).Component<
+  { children: React.ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  constructor(props: { children: React.ReactNode; onError: () => void }) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function hasWebGL(): boolean {
   try {
     const c = document.createElement("canvas");
@@ -137,24 +167,87 @@ function hasWebGL(): boolean {
   }
 }
 
+export type BodyKind = BodySex | "child";
+
+const VIEW_LABELS_FR: Record<BodyView, string> = {
+  general: "Général",
+  nervous: "Nerveux",
+  muscle: "Musculaire",
+};
+
+/** Layer visibility record for open-anatomy-3d-react from an ElaraMed view. */
+function layersForView(view: BodyView): LayerVisibility {
+  const all = ["skin", "skeleton", "muscles", "organs", "vessels", "nerves", "joints"];
+  const shown = VIEW_SYSTEMS[view];
+  return Object.fromEntries(all.map((s) => [s, shown.includes(s)])) as LayerVisibility;
+}
+
 export default function BodyViewer({
   value,
   onChange,
+  kind = "female",
+  onKindChange,
+  view = "general",
+  onViewChange,
 }: {
   value: BodyZone | null;
   onChange: (zone: BodyZone | null) => void;
+  kind?: BodyKind;
+  onKindChange?: (kind: BodyKind) => void;
+  view?: BodyView;
+  onViewChange?: (view: BodyView) => void;
 }) {
   const [layer, setLayer] = useState<Layer>("os");
   const [hover, setHover] = useState<BodyZone | null>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [glbFailed, setGlbFailed] = useState(false);
+  const [internalKind, setInternalKind] = useState<BodyKind>("female");
+  const [internalView, setInternalView] = useState<BodyView>("general");
+  const effectiveKind = onKindChange ? kind : internalKind;
+  const setKind = onKindChange ?? setInternalKind;
+  const effectiveView = onViewChange ? view : internalView;
+  const setView = onViewChange ?? setInternalView;
 
   useEffect(() => setWebgl(hasWebGL()), []);
+  useEffect(() => { setGlbFailed(false); }, [effectiveKind, effectiveView]);
 
   const selectedSet = new Set<BodyZone>(value ? ZONE_COVERAGE[value] : []);
   const toggle = (z: BodyZone) => onChange(z === value ? null : z);
+  const useGlb = webgl === true && effectiveKind !== "child" && !glbFailed;
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-slate-500">Corps :</span>
+        {([["female", "Femme"], ["male", "Homme"], ["child", "Enfant"]] as [BodyKind, string][]).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={effectiveKind === k}
+            onClick={() => setKind(k)}
+            className={`rounded-full border px-3 py-1 ${effectiveKind === k ? "border-teal-600 bg-teal-600 text-white" : "border-slate-300 bg-white"}`}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="text-slate-500 ml-2">Vue :</span>
+        {(Object.keys(VIEW_LABELS_FR) as BodyView[]).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={effectiveView === v}
+            onClick={() => setView(v)}
+            className={`rounded-full border px-3 py-1 ${effectiveView === v ? "border-teal-600 bg-teal-600 text-white" : "border-slate-300 bg-white"}`}
+          >
+            {VIEW_LABELS_FR[v]}
+          </button>
+        ))}
+      </div>
+      {effectiveKind === "child" && (
+        <p className="text-xs text-slate-600">
+          Corps d&apos;enfant : modèle 3D en attente d&apos;une source licenciée — le schéma ci-dessous et la liste restent utilisables.
+        </p>
+      )}
       <div
         className="relative h-[460px] w-full overflow-hidden rounded-xl bg-slate-100"
         role="group"
@@ -166,7 +259,35 @@ export default function BodyViewer({
             zone dans la liste ci-dessous.
           </p>
         )}
-        {webgl && (
+        {useGlb ? (
+          <Canvas camera={{ position: [0, 1.05, 3.4], fov: 35 }} dpr={[1, 2]}>
+            <ambientLight intensity={0.7} />
+            <directionalLight position={[2, 4, 3]} intensity={1.1} />
+            <directionalLight position={[-3, 2, -2]} intensity={0.35} />
+            <Suspense fallback={null}>
+              <GlbErrorBoundary onError={() => setGlbFailed(true)}>
+                <AnatomyModel
+                  sex={effectiveKind as BodySex}
+                  layers={layersForView(effectiveView)}
+                  highlightedKeys={new Set(value ? structuresForZone(value) : [])}
+                  onHover={(key) => setHover(zoneForStructure(key))}
+                  onSelect={(key) => {
+                    const zone = zoneForStructure(key);
+                    if (zone) toggle(zone);
+                  }}
+                />
+              </GlbErrorBoundary>
+            </Suspense>
+            <OrbitControls
+              target={[0, 0.95, 0]}
+              enablePan={false}
+              minDistance={1.8}
+              maxDistance={5}
+              minPolarAngle={0.5}
+              maxPolarAngle={Math.PI - 0.5}
+            />
+          </Canvas>
+        ) : webgl && (
           <Canvas camera={{ position: [0, 1.05, 3.4], fov: 35 }} dpr={[1, 2]}>
             <ambientLight intensity={0.7} />
             <directionalLight position={[2, 4, 3]} intensity={1.1} />
@@ -199,7 +320,7 @@ export default function BodyViewer({
             {ZONE_LABELS_FR[hover]}
           </div>
         )}
-        <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg bg-white/90 p-1 text-sm shadow">
+        {!useGlb && <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg bg-white/90 p-1 text-sm shadow">
           <span className="px-2 text-slate-500">Calque d&apos;affichage</span>
           {(Object.keys(LAYER_STYLE) as Layer[]).map((l) => (
             <button
@@ -214,8 +335,11 @@ export default function BodyViewer({
               {LAYER_STYLE[l].label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
+      {useGlb && (
+        <p className="text-[11px] leading-snug text-slate-500">{ANATOMY_ATTRIBUTION}</p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {MULTI_ZONES.map((z) => (

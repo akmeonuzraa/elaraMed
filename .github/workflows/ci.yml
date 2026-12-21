@@ -48,6 +48,9 @@ jobs:
       - name: Screening logic test
         working-directory: frontend
         run: node screening.test.mjs
+      - name: Body mapping check
+        working-directory: frontend
+        run: node body-mapping.test.mjs
 
   notebooks:
     name: Data-science notebooks
