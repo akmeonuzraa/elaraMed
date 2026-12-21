@@ -8,7 +8,7 @@
       "spec_reference": "specs/01-safety.md (SAF-HAZ-001)",
       "description": "Remove random/simulated prediction fallback in UI and Edge Functions; failures show emergency fallback.",
       "dependencies": [],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-002",
@@ -18,7 +18,7 @@
       "dependencies": [
         "T-001"
       ],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-003",
@@ -26,7 +26,7 @@
       "spec_reference": "specs/01-safety.md (SAF-AI-005, SAF-HAZ-003)",
       "description": "Replace '15 (SAMU)' wording with SAMU 141 / Protection civile 15 in chat prompt, fallbacks, UI.",
       "dependencies": [],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-004",
@@ -34,7 +34,7 @@
       "spec_reference": "specs/05-roadmap.md Phase 0",
       "description": "Fix ML.ipynb export path to api/models/; resolve duplicate xgboost_model.joblib (ADR-009).",
       "dependencies": [],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-005",
@@ -42,7 +42,7 @@
       "spec_reference": "specs/03-architecture.md section 8",
       "description": "CI: run API pytest + frontend typecheck/lint/build on every push; align default branch to main.",
       "dependencies": [],
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "T-006",

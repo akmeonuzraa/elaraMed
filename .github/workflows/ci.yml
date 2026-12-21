@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  api:
+    name: API tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API dependencies
+        working-directory: api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run API tests
+        working-directory: api
+        run: python -m pytest tests/test_api.py -q
+
+  frontend:
+    name: Frontend typecheck, lint, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  notebooks:
+    name: Data-science notebooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install notebook dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install jupyter nbconvert nbclient \
+                      pandas numpy scikit-learn xgboost \
+                      matplotlib seaborn requests
+      - name: Run scraping notebook
+        working-directory: data-science/notebooks
+        run: jupyter nbconvert --to notebook --execute scraping.ipynb
+      - name: Run cleaning notebook
+        working-directory: data-science/notebooks
+        run: jupyter nbconvert --to notebook --execute cleaning.ipynb
+      - name: Run EDA notebook
+        working-directory: data-science/notebooks
+        run: jupyter nbconvert --to notebook --execute EDA.ipynb
+      - name: Run ML notebook
+        working-directory: data-science/notebooks
+        run: jupyter nbconvert --to notebook --execute ML.ipynb
+      - name: Upload generated figures
+        uses: actions/upload-artifact@v4
+        with:
+          name: elaramed-figures
+          path: |
+            data-science/figures/fig_*.png

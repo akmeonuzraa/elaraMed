@@ -111,14 +111,13 @@ const HPO_SYMPTOMS = [
   { id: 'HP:0001557', label: 'Hypotonie neonatale' },
 ];
 
-const SPECIALTIES = [
-  'Rhumatologie',
-  'Neurologie',
-  'Orthopedie',
-  'Genetique medicale',
-  'Medecine physique et readaptation',
-  'Pediatrie',
-];
+// Emergency fallback shown whenever a model/API/LLM fails (specs/01-safety.md §1).
+// No fabricated medical output is ever generated client-side.
+const EMERGENCY_FALLBACK = {
+  samu: '141',
+  protectionCivile: '15',
+  advice: 'Consultez un medecin rapidement.',
+};
 
 export default function HomePage() {
   const [activeSection, setActiveSection] = useState<'symptoms' | 'mri' | 'chat'>('symptoms');
@@ -128,6 +127,7 @@ export default function HomePage() {
   const [bodyZone, setBodyZone] = useState<BodyZone | null>(null);
   const [symptomSearch, setSymptomSearch] = useState('');
   const [predictionResult, setPredictionResult] = useState<any>(null);
+  const [predictionError, setPredictionError] = useState(false);
   const [isPredicting, setIsPredicting] = useState(false);
 
   // MRI state
@@ -163,6 +163,7 @@ export default function HomePage() {
 
     setIsPredicting(true);
     setPredictionResult(null);
+    setPredictionError(false);
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/elaramed-predict`, {
@@ -182,20 +183,9 @@ export default function HomePage() {
       const data = await response.json();
       setPredictionResult(data);
     } catch (error) {
+      // No simulated fallback: show the emergency fallback (01-safety.md §1).
       console.error('Prediction error:', error);
-      // Fallback to simulated result for demo
-      const simulated = {
-        specialty: SPECIALTIES[Math.floor(Math.random() * SPECIALTIES.length)],
-        confidence: Math.random() * 0.3 + 0.6,
-        alternatives: SPECIALTIES.slice(0, 3).map(s => ({ specialty: s, score: Math.random() * 0.3 + 0.3 })),
-        diseases: [
-          { name: 'Dystrophie musculaire de Duchenne', orphacode: 'ORPHA:98896' },
-          { name: 'Arthrogrypose congenitale', orphacode: 'ORPHA:1037' },
-          { name: 'Osteogenese imparfaite', orphacode: 'ORPHA:666' },
-        ],
-        disclaimer: 'Ceci est une estimation basee sur les symptomes selectionnes. Consultez un professionnel de sante.',
-      };
-      setPredictionResult(simulated);
+      setPredictionError(true);
     } finally {
       setIsPredicting(false);
     }
@@ -236,14 +226,9 @@ export default function HomePage() {
       const data = await response.json();
       setMriResult(data);
     } catch (error) {
+      // No simulated fallback: image analysis is unavailable (SAF-HAZ-002).
       console.error('MRI analysis error:', error);
-      // Fallback to simulated result for demo
-      const simulatedMRI = {
-        class: ['Pas de tumeur detectee', 'Tumeur possible - IRM suggeree', 'Anomalie suspecte'][Math.floor(Math.random() * 3)],
-        confidence: Math.random() * 0.4 + 0.55,
-        disclaimer: 'Outil pedagogique a but de demonstration — ne remplace pas un avis medical professionnel.',
-      };
-      setMriResult(simulatedMRI);
+      setMriResult(null);
     } finally {
       setIsAnalyzingMri(false);
     }
@@ -332,7 +317,7 @@ export default function HomePage() {
                     <span className="hidden sm:inline">IRM</span>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Analyse d&apos;images IRM</TooltipContent>
+                <TooltipContent>Analyse d&apos;images IRM — indisponible pour le moment</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -370,7 +355,7 @@ export default function HomePage() {
             1 606 maladies rares
           </Badge>
           <Badge variant="secondary" className="py-2 px-4 text-sm">
-            6 specialites medicales
+            5 specialites medicales
           </Badge>
           <Badge variant="secondary" className="py-2 px-4 text-sm">
             API Claude integree
@@ -488,7 +473,14 @@ export default function HomePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {predictionResult ? (
+                {predictionError ? (
+                  <Alert variant="destructive" className="bg-red-50 border-red-200">
+                    <span className="w-4 h-4 text-red-600"><AlertTriangleIcon /></span>
+                    <AlertDescription className="text-red-700 text-sm">
+                      Le service d&apos;analyse est indisponible pour le moment. En cas d&apos;urgence, appelez le <strong>SAMU {EMERGENCY_FALLBACK.samu}</strong> ou la <strong>Protection civile {EMERGENCY_FALLBACK.protectionCivile}</strong>. {EMERGENCY_FALLBACK.advice}
+                    </AlertDescription>
+                  </Alert>
+                ) : predictionResult ? (
                   <div className="space-y-6">
                     <Alert variant="default" className="border-primary/20 bg-primary/5">
                       <span className="w-4 h-4 text-primary"><AlertTriangleIcon /></span>
@@ -564,7 +556,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* MRI Section */}
+        {/* MRI Section — disabled: no real model exists yet (SAF-HAZ-002) */}
         {activeSection === 'mri' && (
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Upload Section */}
@@ -575,17 +567,19 @@ export default function HomePage() {
                   Analyse d&apos;images IRM
                 </CardTitle>
                 <CardDescription>
-                  Importez une image IRM pour analyse (format JPG, PNG)
+                  Fonctionnalite indisponible pour le moment
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Alert variant="destructive" className="bg-red-50 border-red-200">
                   <span className="w-4 h-4"><AlertTriangleIcon /></span>
                   <AlertDescription className="text-red-700 text-xs">
-                    Outil pedagogique a but de demonstration — ne remplace pas un avis medical professionnel.
-                    Ne pas utiliser pour un diagnostic reel.
+                    Analyse d&apos;images indisponible — aucun modele reel n&apos;est branche pour le moment.
+                    Ne pas utiliser pour un diagnostic. Pour toute urgence, appelez le SAMU {EMERGENCY_FALLBACK.samu} ou la Protection civile {EMERGENCY_FALLBACK.protectionCivile}.
                   </AlertDescription>
                 </Alert>
+                {false && (
+                <>
 
                 <div
                   className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer
@@ -616,7 +610,7 @@ export default function HomePage() {
                   {mriPreview ? (
                     <div className="relative">
                       <img
-                        src={mriPreview}
+                        src={mriPreview as string}
                         alt="IRM Preview"
                         className="max-h-48 mx-auto rounded-lg shadow-md"
                       />
@@ -646,15 +640,15 @@ export default function HomePage() {
                 </div>
 
                 <p className="text-xs text-muted-foreground text-center">
-                  Modele CNN (ResNet18) entraîne sur un dataset de demonstration publique.
-                  <br />
-                  Precision limitee - Usage pedagogique uniquement.
+                  Analyse d&apos;images indisponible pour le moment.
                 </p>
+                </>
+                )}
               </CardContent>
               <CardFooter>
                 <Button
                   onClick={handleMriAnalysis}
-                  disabled={!mriFile || isAnalyzingMri}
+                  disabled
                   className="w-full"
                   size="lg"
                 >
@@ -758,7 +752,7 @@ export default function HomePage() {
                   <AlertDescription className="text-xs">
                     Je suis un assistant IA pedagogique. Je peux vous aider a comprendre vos symptomes
                     et vous orienter vers une specialite medicale, mais je ne remplace pas une consultation
-                    medicale reelle. Pour toute urgence, contactez le 15 (SAMU).
+                    medicale reelle. Pour toute urgence, appelez le SAMU 141 ou la Protection civile 15.
                   </AlertDescription>
                 </Alert>
 

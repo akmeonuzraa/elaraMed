@@ -21,7 +21,7 @@ REGLES IMPORTANTES - A NE JAMAIS VIOLER:
 
 4. Toujours rappeler que tu es un outil pedagogique et que les resultats doivent etre valides par un professionnel de sante.
 
-5. En cas d'urgence (symptomes graves comme difficultes respiratoires, douleurs thoraciques, perte de conscience), conseiller d'appeler le 15 (SAMU) ou de se rendre aux urgences.
+5. En cas d'urgence (symptomes graves comme difficultes respiratoires, douleurs thoraciques, perte de conscience), conseiller d'appeler immediatement le SAMU 141 ou la Protection civile 15, ou de se rendre aux urgences les plus proches.
 
 6. Parler UNIQUEMENT en francais correct, avec un ton medical rassurant mais prudent.
 
@@ -51,7 +51,7 @@ async function callClaudeAPI(messages: ChatMessage[]): Promise<string> {
 
   if (!apiKey) {
     console.warn('ANTHROPIC_API_KEY not configured, using fallback response');
-    return "Je suis desole, le service d'assistance n'est pas disponible actuellement. Veuillez consulter un professionnel de sante ou appeler le 15 en cas d'urgence.";
+    return "Je suis desole, le service d'assistance n'est pas disponible actuellement. Veuillez consulter un professionnel de sante. En cas d'urgence, appelez le SAMU 141 ou la Protection civile 15.";
   }
 
   try {
@@ -61,7 +61,6 @@ async function callClaudeAPI(messages: ChatMessage[]): Promise<string> {
         'Content-Type': 'application/json',
         'x-api-key': apiKey,
         'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
@@ -84,7 +83,7 @@ async function callClaudeAPI(messages: ChatMessage[]): Promise<string> {
     return data.content?.[0]?.text || "Je n'ai pas pu generer de reponse. Veuillez reformuler votre question.";
   } catch (error) {
     console.error('Error calling Claude API:', error);
-    return "Je rencontre des difficultes techniques. Pour toute question medicale urgente, veuillez contacter votre medecin ou appeler le 15.";
+    return "Je rencontre des difficultes techniques. Pour toute question medicale urgente, veuillez contacter votre medecin. En cas d'urgence, appelez le SAMU 141 ou la Protection civile 15.";
   }
 }
 
@@ -103,8 +102,8 @@ function getFallbackResponse(messages: ChatMessage[]): string {
     return "Je comprends votre inquietude concernant cette possibilite. Il est important de ne pas tirer de conclusions precipites.\n\nSeuls des examens medicaux approfondis (IRM, biopsie, analyses sanguines) permettent d'etablir un diagnostic precis. Si vous avez des preoccupations, je vous encourage vivement a consulter votre medecin traitant qui pourra vous orienter vers un specialiste si necessaire.\n\nEn cas de symptomes inquietants (perte de poids inexpliquee, fatigue intense, douleurs persistantes), consultez rapidement.";
   }
 
-  if (lastMessage.includes('urgence') || lastMessage.includes('grave') || lastMessage.includes('15')) {
-    return "Si vous etes dans une situation d'urgence medicale (douleurs thoraciques, difficultes respiratoires, perte de conscience, saignement abondant), appelez IMMEDIATEMENT le 15 (SAMU) ou rendez-vous aux urgences les plus proches.\n\nNe perdez pas de temps a chercher des informations en ligne dans ces situations. Votre sante est prioritaire.";
+  if (lastMessage.includes('urgence') || lastMessage.includes('grave') || lastMessage.includes('samu') || lastMessage.includes('141')) {
+    return "Si vous etes dans une situation d'urgence medicale (douleurs thoraciques, difficultes respiratoires, perte de conscience, saignement abondant), appelez IMMEDIATEMENT le SAMU 141 ou la Protection civile 15, ou rendez-vous aux urgences les plus proches.\n\nNe perdez pas de temps a chercher des informations en ligne dans ces situations. Votre sante est prioritaire.";
   }
 
   if (lastMessage.includes('specialite') || lastMessage.includes('rh') || lastMessage.includes('neuro')) {
@@ -115,7 +114,7 @@ function getFallbackResponse(messages: ChatMessage[]): string {
     return "Une maladie rare est une maladie qui affecte moins d'une personne sur 2000. Il existe plus de 7000 maladies rares connues, touchant environ 3 millions de personnes en France.\n\nelaraMed se concentre sur les maladies musculo-squelettiques rares, dont 1606 sont recensees dans notre base de donnees Orphadata.\n\nLe diagnostic des maladies rares peut etre long et complexe. Les centres de reference des maladies rares et les consultations de genetique sont des ressources importantes pour les patients et leurs familles.";
   }
 
-  return "Merci pour votre question. En tant qu'assistant elaraMed, je peux vous aider a comprendre vos symptomes et vous orienter vers la specialite medicale appropriee.\n\nCependant, je ne remplace pas une consultation medicale. Pour tout probleme de sante, consultez un professionnel de sante qualifie. En cas d'urgence, appelez le 15 (SAMU).\n\nPouvez-vous me decrire plus precisement vos symptomes ou me poser une question specifique ?";
+  return "Merci pour votre question. En tant qu'assistant elaraMed, je peux vous aider a comprendre vos symptomes et vous orienter vers la specialite medicale appropriee.\n\nCependant, je ne remplace pas une consultation medicale. Pour tout probleme de sante, consultez un professionnel de sante qualifie. En cas d'urgence, appelez le SAMU 141 ou la Protection civile 15.\n\nPouvez-vous me decrire plus precisement vos symptomes ou me poser une question specifique ?";
 }
 
 Deno.serve(async (req: Request) => {
