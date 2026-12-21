@@ -293,6 +293,22 @@ export default function HomePage() {
     setIsSendingChat(true);
 
     try {
+      // Client-side re-screen first (SAF-SCREEN-002): never send obvious
+      // emergency text to the LLM and wait for its answer.
+      const scan = scanTextForRedFlags(userMessage);
+      if (scan.urgency === 'U-EMERGENCY' || scan.urgency === 'U-URGENT') {
+        setChatMessages(prev => [...prev, { role: 'assistant', content: URGENCY_MESSAGES_FR[scan.urgency] }]);
+        return;
+      }
+
+      const consultationContext = predictionResult
+        ? {
+            specialty: predictionResult.specialty,
+            symptoms: selectedSymptoms.map(id => HPO_SYMPTOMS.find(s => s.id === id)?.term || id),
+            body_zone: bodyZone,
+          }
+        : undefined;
+
       const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/elaramed-chat`, {
         method: 'POST',
         headers: {
@@ -301,7 +317,7 @@ export default function HomePage() {
         },
         body: JSON.stringify({
           messages: [...chatMessages, { role: 'user', content: userMessage }],
-          prediction: predictionResult,
+          consultation: consultationContext,
         }),
       });
 
@@ -315,7 +331,7 @@ export default function HomePage() {
         ...prev,
         {
           role: 'assistant',
-          content: "Je suis desole, je ne peux pas repondre pour le moment. Veuillez reessayer ou consulter un professionnel de sante.",
+          content: "Je suis desole, je ne peux pas repondre pour le moment. Veuillez reessayer ou consulter un professionnel de sante. En cas d'urgence, appelez le SAMU 141 ou la Protection civile 15.",
         },
       ]);
     } finally {

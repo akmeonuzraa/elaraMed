@@ -88,7 +88,7 @@ export function evaluateScreening(
 // Draft keyword lists (FR/EN, accent-insensitive). Errs toward flagging;
 // a clinician must approve these lists before real-patient use.
 
-const TEXT_TRIGGERS: { rfId: string; urgency: Urgency; keywords: string[] }[] = [
+export const TEXT_TRIGGERS: { rfId: string; urgency: Urgency; keywords: string[] }[] = [
   { rfId: "RF-GEN-001", urgency: "U-EMERGENCY", keywords: ["respir", "essouffl", "etouff", "breath", "cant breathe", "can't breathe"] },
   { rfId: "RF-GEN-002", urgency: "U-EMERGENCY", keywords: ["douleur thorac", "douleur poitrine", "pression poitrine", "chest pain", "chest tight"] },
   { rfId: "RF-GEN-003", urgency: "U-EMERGENCY", keywords: ["perte de connaissance", "inconscient", "evanoui", "unconscious", "passed out", "fainted"] },
